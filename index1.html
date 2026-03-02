@@ -1,0 +1,504 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    
+    <title>Advanced QR Code Generator | Custom Logos, SVG & vCard</title>
+    
+
+    <!-- Favicon -->
+    <link rel="icon" href="/favicon.ico" sizes="any">
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+
+    <!-- Fonts & Icons -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+
+    <!-- QR Code Generation & Reading Libraries -->
+    <script src="https://unpkg.com/qr-code-styling@1.5.0/lib/qr-code-styling.js"></script>
+    <script src="https://unpkg.com/html5-qrcode" type="text/javascript"></script>
+
+
+    <style>
+        :root {
+            --bg-color: #0d0c15;
+            --surface-color: #1a183e;
+            --primary-color: #ff11a0;
+            --secondary-color: #00f2ea;
+            --text-color: #f1f1f0;
+            --text-muted-color: #a0a0c0;
+            --border-color: #1a285e;
+            --shadow-color-light: rgba(255, 0, 160, 0.2);
+            --shadow-color-dark: rgba(0, 0, 0, 0.5);
+            --glow-color: rgba(255, 0, 160, 0.4);
+        }
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+    
+    .logo{
+      display:flex;gap:10px;align-items:center;
+    }
+    .logo img{width:52px;height:52px;border-radius:50%;background:#fff}    
+        
+        html { scroll-behavior: smooth; }
+        body {    
+            font-family: 'Inter', sans-serif;    
+            background-color: var(--bg-color);    
+            background-image: linear-gradient(315deg, var(--bg-color) 0%, #1a191e 74%);
+            color: var(--text-color);    
+            -webkit-font-smoothing: antialiased;    
+            -moz-osx-font-smoothing: grayscale;    
+        }
+        .container { max-width: 1200px; margin: 0 auto; padding: 2rem; }
+
+        .header { display: flex; justify-content: space-between; align-items: center; padding: 1.5rem 2rem; }
+        .logo { font-size: 1.5rem; font-weight: 800; color: var(--text-color); text-decoration: none; letter-spacing: 2px; }
+        .logo span { color: var(--primary-color); }
+        .back-link { color: var(--text-muted-color); text-decoration: none; font-weight: 600; transition: color 0.3s; display: flex; align-items: center; }
+        .back-link:hover { color: var(--primary-color); }
+        .back-link i { margin-right: 0.5rem; }
+        
+        .main-title { text-align: center; font-size: clamp(2.5rem, 5vw, 3.5rem); font-weight: 800; margin-bottom: 1rem; color: var(--text-color); background: -webkit-linear-gradient(45deg, var(--secondary-color), var(--primary-color) 80%); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+        .main-subtitle { text-align: center; font-size: 1.2rem; color: var(--text-muted-color); margin-bottom: 3rem; max-width: 700px; margin-left: auto; margin-right: auto; line-height: 1.6; }
+        
+        .generator-layout { display: grid; grid-template-columns: 1fr; gap: 2.5rem; align-items: flex-start; }
+        @media (min-width: 992px) { .generator-layout { grid-template-columns: 1fr 380px; } }
+
+        .config-panel { background-color: rgba(26, 24, 62, 0.8); border: 1px solid var(--border-color); border-radius: 16px; padding: 1.5rem 2rem; backdrop-filter: blur(10px); }
+        
+        .tabs-container { position: relative; border-bottom: 1px solid var(--border-color); }
+        .tabs { display: flex; flex-wrap: wrap; margin-bottom: -1px; }
+        .tab-btn { padding: 0.8rem 1.1rem; border: none; background: none; color: var(--text-muted-color); font-weight: 600; font-size: 0.95rem; cursor: pointer; transition: color 0.3s; border-bottom: 3px solid transparent; }
+        .tab-btn.active { color: var(--primary-color); }
+        .tab-btn i { margin-right: 0.5rem; }
+        .tab-slider { position: absolute; bottom: 0; height: 3px; background-color: var(--primary-color); border-radius: 3px; transition: left 0.3s ease-out, width 0.3s ease-out; }
+
+        .form-group { margin-bottom: 1.25rem; }
+        .form-group label { display: block; font-weight: 600; margin-bottom: 0.6rem; font-size: 0.9rem; }
+        .form-group input, .form-group select, .form-group textarea { width: 100%; padding: 0.8rem; background-color: var(--bg-color); border: 1px solid var(--border-color); border-radius: 8px; color: var(--text-color); font-size: 1rem; transition: border-color 0.3s, box-shadow 0.3s; }
+        .form-group input:focus, .form-group select:focus, .form-group textarea:focus { outline: none; border-color: var(--primary-color); box-shadow: 0 0 15px var(--glow-color); }
+        textarea { resize: vertical; min-height: 80px; }
+        .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+        
+        .tab-content { display: none; padding-top: 1.5rem; }
+        .tab-content.active { display: block; animation: fadeIn 0.5s; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
+        .options-section { border-top: 1px solid var(--border-color); margin-top: 1.5rem; padding-top: 1.5rem; }
+        .options-section h3 { font-size: 1.2rem; font-weight: 700; color: var(--primary-color); margin-bottom: 1rem; }
+        .color-picker-group { display: flex; gap: 1.5rem; align-items: center; }
+        .color-picker-wrapper { position: relative; display: flex; flex-direction: column; align-items: center; gap: 0.5rem; }
+        .color-picker-wrapper input[type="color"] { position: absolute; top: 0; left: 0; width: 44px; height: 44px; opacity: 0; cursor: pointer; }
+        .color-preview { width: 44px; height: 44px; border: 2px solid var(--border-color); border-radius: 10px; transition: transform 0.2s; }
+        .color-picker-wrapper:hover .color-preview { transform: scale(1.1); }
+        .color-picker-wrapper span { font-size: 0.9rem; color: var(--text-muted-color); }
+
+        .logo-upload-wrapper { margin-top: 1rem; }
+        .logo-upload-wrapper input[type="file"] { display: none; }
+        .logo-upload-label { display: inline-block; padding: 0.7rem 1.4rem; background-color: var(--border-color); color: var(--text-color); border-radius: 8px; cursor: pointer; transition: all 0.3s; font-weight: 600; }
+        .logo-upload-label:hover { background-color: #3a386e; box-shadow: 0 2px 10px var(--shadow-color-dark); transform: translateY(-2px); }
+        .logo-preview-container { display: flex; align-items: center; gap: 1rem; margin-top: 1rem; min-height: 54px; }
+        #logo-preview { max-width: 50px; max-height: 50px; border-radius: 8px; background-color: #fff; padding: 2px; display: none; }
+        #remove-logo-btn { background: none; border: none; color: #ff4d6d; cursor: pointer; font-size: 1.5rem; display: none; transition: color 0.3s; }
+        #remove-logo-btn:hover { color: #ff8fa3; }
+
+        .output-panel { position: sticky; top: 2rem; text-align: center; }
+        .qr-code-wrapper { background-color: var(--surface-color); padding: 1rem; border-radius: 16px; border: 1px solid var(--border-color); box-shadow: 0 10px 40px var(--shadow-color-dark); margin-bottom: 1.5rem; display: inline-block; transition: all 0.3s ease-out; position: relative; }
+        .qr-code-wrapper:hover { transform: translateY(-8px) scale(1.03); box-shadow: 0 0 50px var(--glow-color); }
+        #qrcode { display: flex; justify-content: center; align-items: center; border-radius: 8px; overflow: hidden; position: relative; transition: opacity 0.3s; }
+        #qrcode-loader { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); color: var(--primary-color); font-size: 2rem; display: none; z-index: 10; animation: spin 1s linear infinite; }
+        @keyframes spin { 0% { transform: translate(-50%, -50%) rotate(0deg); } 100% { transform: translate(-50%, -50%) rotate(360deg); } }
+
+        .download-buttons { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+        .download-btn { background-color: var(--primary-color); color: #fff; border: none; padding: 1rem; font-size: 1rem; font-weight: 700; border-radius: 10px; cursor: pointer; transition: all 0.2s ease-out; }
+        .download-btn:hover { background-color: #e60090; transform: translateY(-3px); box-shadow: 0 8px 20px var(--shadow-color-light); }
+        .download-btn:active { transform: translateY(-1px) scale(0.98); }
+        .download-btn:disabled { background-color: #555; cursor: not-allowed; transform: none; box-shadow: none; }
+        .download-btn i { margin-right: 0.6rem; }
+        #downloadSvgBtn { background: var(--secondary-color); color: var(--bg-color); }
+        #downloadSvgBtn:hover { background: #00d8d0; box-shadow: 0 8px 20px rgba(0, 242, 234, 0.2); }
+
+        .content-section { margin-top: 5rem; padding-top: 3rem; border-top: 1px solid var(--border-color); }
+        .content-section h2 { font-size: 2.2rem; font-weight: 800; text-align: center; margin-bottom: 2.5rem; background: -webkit-linear-gradient(45deg, var(--secondary-color), var(--primary-color) 80%); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+        .features-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 2rem; max-width: 1000px; margin: 0 auto; }
+        .feature-card { background-color: var(--surface-color); padding: 2rem; border-radius: 12px; border: 1px solid var(--border-color); text-align: center; transition: transform 0.3s, box-shadow 0.3s; }
+        .feature-card:hover { transform: translateY(-10px); box-shadow: 0 10px 30px var(--shadow-color-dark); }
+        .feature-card i { font-size: 2.5rem; color: var(--secondary-color); margin-bottom: 1rem; }
+        .feature-card h3 { font-size: 1.3rem; color: var(--text-color); margin-bottom: 0.5rem; }
+        .feature-card p { color: var(--text-muted-color); line-height: 1.6; }
+        
+        .reader-section { background-color: rgba(26, 24, 62, 0.8); backdrop-filter: blur(10px); border: 1px solid var(--border-color); border-radius: 16px; padding: 2.5rem; text-align: center; }
+        .reader-actions { display: flex; justify-content: center; align-items: center; gap: 1rem; margin-top: 1.5rem; flex-wrap: wrap; }
+        .reader-btn { background: var(--secondary-color); color: var(--bg-color); border: none; padding: 1rem 2rem; font-size: 1.1rem; font-weight: 700; border-radius: 10px; cursor: pointer; transition: all 0.2s ease-out; }
+        .reader-btn:hover { background-color: #00d8d0; transform: translateY(-3px); box-shadow: 0 8px 20px rgba(0, 242, 234, 0.2); }
+        .reader-btn:active { transform: translateY(-1px) scale(0.98); }
+        .reader-btn i { margin-right: 0.75rem; }
+        #qr-file-input { display: none; }
+
+        #reader-container { width: 100%; max-width: 500px; margin: 2rem auto 0; border: 2px dashed var(--border-color); border-radius: 12px; overflow: hidden; display: none; }
+        #reader-result { margin-top: 2rem; padding: 1.5rem; background-color: var(--bg-color); border: 1px solid var(--border-color); border-radius: 8px; display: none; text-align: left; position: relative; }
+        #reader-result h4 { color: var(--secondary-color); margin-bottom: 1rem; }
+        #reader-result-text { word-wrap: break-word; white-space: pre-wrap; color: var(--text-color); font-family: 'Courier New', Courier, monospace; }
+        #reader-result-text a { color: var(--secondary-color); text-decoration: underline; }
+        #copyBtn { position: absolute; top: 1rem; right: 1rem; background: var(--border-color); border: 1px solid var(--border-color); color: var(--text-muted-color); padding: 0.5rem 0.75rem; border-radius: 6px; cursor: pointer; transition: all 0.3s; }
+        #copyBtn:hover { background-color: var(--secondary-color); color: var(--bg-color); }
+        .tooltip { position: relative; }
+        .tooltip .tooltiptext { visibility: hidden; width: 100px; background-color: var(--primary-color); color: #fff; text-align: center; border-radius: 6px; padding: 5px 0; position: absolute; z-index: 1; bottom: 125%; left: 50%; margin-left: -50px; opacity: 0; transition: opacity 0.3s; }
+        .tooltip .tooltiptext.show { visibility: visible; opacity: 1; }
+        
+        .faq-section { max-width: 800px; margin: 0 auto; }
+        .faq-item { border-bottom: 1px solid var(--border-color); }
+        .faq-question { display: flex; justify-content: space-between; align-items: center; padding: 1.5rem 0; cursor: pointer; font-weight: 600; font-size: 1.1rem; }
+        .faq-question:hover { color: var(--primary-color); }
+        .faq-icon { transition: transform 0.3s ease; }
+        .faq-answer { max-height: 0; overflow: hidden; transition: max-height 0.4s ease-out; color: var(--text-muted-color); line-height: 1.7; }
+        .faq-answer p { padding-bottom: 1.5rem; }
+        .faq-item.active .faq-icon { transform: rotate(45deg); }
+
+        .footer { text-align: center; padding: 2rem; margin-top: 3rem; border-top: 1px solid var(--border-color); }
+        .footer-text { color: var(--text-muted-color); }
+    </style>
+</head>
+<body>
+
+    <header>
+    <div class="logo">
+      <img src="https://i.postimg.cc/FsCZKg0C/logo.png" alt="logo (replace with your image)" />
+      <div>
+        <div style="font-weight:700">Code<span>Generator</span></div>
+        <div style="font-size:13px;color:rgba(255,255,255,0.6)">shakil</div></div>
+      </div>
+    </div>
+    
+  </header>
+        
+    
+
+    <main class="container">
+        <h1 class="main-title">The Ultimate QR Code Generator</h1>
+        <p class="main-subtitle">Create beautiful, branded QR codes with your logo. Download as high-resolution PNG or vector SVG for free. The perfect tool for professionals and marketers.</p>
+
+        <div class="generator-layout">
+            <div class="config-panel">
+                <div class="tabs-container">
+                    <div class="tabs" role="tablist">
+                        <button class="tab-btn active" role="tab" aria-selected="true" data-tab="url"><i class="fas fa-link"></i> URL</button>
+                        <button class="tab-btn" role="tab" data-tab="text"><i class="fas fa-font"></i> Text</button>
+                        <button class="tab-btn" role="tab" data-tab="wifi"><i class="fas fa-wifi"></i> Wi-Fi</button>
+                        <button class="tab-btn" role="tab" data-tab="vcard"><i class="fas fa-address-card"></i> vCard</button>
+                        <button class="tab-btn" role="tab" data-tab="email"><i class="fas fa-envelope"></i> Email</button>
+                        <button class="tab-btn" role="tab" data-tab="sms"><i class="fas fa-comment-sms"></i> SMS</button>
+                        <button class="tab-btn" role="tab" data-tab="geo"><i class="fas fa-map-marker-alt"></i> Geo</button>
+                    </div>
+                    <div class="tab-slider"></div>
+                </div>
+
+                <!-- Tab Content START -->
+                <div id="urlContent" class="tab-content active" role="tabpanel">
+                    <div class="form-group"><label for="urlInput">Website URL</label><input type="url" id="urlInput" placeholder="https://www.example.com" class="qr-input"></div>
+                </div>
+                <div id="textContent" class="tab-content" role="tabpanel">
+                    <div class="form-group"><label for="textInput">Your Text</label><textarea id="textInput" placeholder="Enter any text you want to encode" class="qr-input"></textarea></div>
+                </div>
+                <div id="wifiContent" class="tab-content" role="tabpanel">
+                    <div class="form-group"><label for="wifiSsid">Network Name (SSID)</label><input type="text" id="wifiSsid" placeholder="My Home Wi-Fi" class="qr-input"></div>
+                    <div class="form-group"><label for="wifiPassword">Password</label><input type="password" id="wifiPassword" placeholder="Your Wi-Fi Password" class="qr-input"></div>
+                    <div class="form-group"><label for="wifiEncryption">Encryption</label><select id="wifiEncryption" class="qr-input"><option value="WPA" selected>WPA/WPA2</option><option value="WEP">WEP</option><option value="nopass">None</option></select></div>
+                </div>
+                <div id="vcardContent" class="tab-content" role="tabpanel">
+                    <div class="form-row"><div class="form-group"><label for="vcardName">Full Name</label><input type="text" id="vcardName" placeholder="John Doe" class="qr-input"></div><div class="form-group"><label for="vcardOrg">Organization</label><input type="text" id="vcardOrg" placeholder="ACME Inc." class="qr-input"></div></div>
+                    <div class="form-row"><div class="form-group"><label for="vcardPhone">Phone</label><input type="tel" id="vcardPhone" placeholder="+123456789" class="qr-input"></div><div class="form-group"><label for="vcardEmail">Email</label><input type="email" id="vcardEmail" placeholder="john.doe@email.com" class="qr-input"></div></div>
+                    <div class="form-group"><label for="vcardWebsite">Website</label><input type="url" id="vcardWebsite" placeholder="https://www.example.com" class="qr-input"></div>
+                </div>
+                <div id="emailContent" class="tab-content" role="tabpanel">
+                    <div class="form-group"><label for="emailTo">Recipient Email</label><input type="email" id="emailTo" placeholder="recipient@example.com" class="qr-input"></div>
+                    <div class="form-group"><label for="emailSubject">Subject</label><input type="text" id="emailSubject" placeholder="Email Subject" class="qr-input"></div>
+                    <div class="form-group"><label for="emailBody">Body</label><textarea id="emailBody" placeholder="Your email message..." class="qr-input"></textarea></div>
+                </div>
+                <div id="smsContent" class="tab-content" role="tabpanel">
+                    <div class="form-group"><label for="smsTo">Phone Number</label><input type="tel" id="smsTo" placeholder="+123456789" class="qr-input"></div>
+                    <div class="form-group"><label for="smsBody">Message</label><textarea id="smsBody" placeholder="Your SMS message..." class="qr-input"></textarea></div>
+                </div>
+                <div id="geoContent" class="tab-content" role="tabpanel">
+                    <div class="form-row"><div class="form-group"><label for="geoLat">Latitude</label><input type="text" id="geoLat" placeholder="23.777176" class="qr-input"></div><div class="form-group"><label for="geoLon">Longitude</label><input type="text" id="geoLon" placeholder="90.399452" class="qr-input"></div></div>
+                </div>
+                <!-- Tab Content END -->
+
+                <div class="options-section">
+                    <h3>Design & Colors</h3>
+                    <div class="form-group"><label>Colors</label><div class="color-picker-group"><div class="color-picker-wrapper"><div id="colorDarkPreview" class="color-preview"></div><input type="color" id="colorDark" class="qr-input" value="#000000" aria-label="Dark color picker"><span aria-hidden="true">Dark</span></div><div class="color-picker-wrapper"><div id="colorLightPreview" class="color-preview"></div><input type="color" id="colorLight" class="qr-input" value="#ffffff" aria-label="Light color picker"><span aria-hidden="true">Light</span></div></div></div>
+                    <div class="form-group"><label for="size">Size (px)</label><input type="number" id="size" value="300" min="100" max="1000" step="10" class="qr-input"></div>
+                     <div class="form-group"><label for="errorCorrectionLevel">Error Correction</label><select id="errorCorrectionLevel" class="qr-input"><option value="L">Low</option><option value="M" selected>Medium</option><option value="Q">Quartile</option><option value="H">High</option></select></div>
+                </div>
+
+                <div class="options-section">
+                    <h3>Add a Logo</h3>
+                    <div class="logo-upload-wrapper">
+                        <label for="logo-input" class="logo-upload-label"><i class="fas fa-upload"></i> Choose Image</label>
+                        <input type="file" id="logo-input" accept="image/png, image/jpeg, image/svg+xml" aria-label="Upload logo">
+                        <div class="logo-preview-container"><img id="logo-preview" src="" alt="Logo Preview"><button id="remove-logo-btn" title="Remove Logo" aria-label="Remove logo"><i class="fas fa-times-circle"></i></button></div>
+                    </div>
+                </div>
+
+            </div>
+
+            <div class="output-panel">
+                <div class="qr-code-wrapper">
+                    <div id="qrcode">
+                        <div id="qrcode-loader"><i class="fas fa-spinner"></i></div>
+                    </div>
+                </div>
+                <div class="download-buttons">
+                    <button id="downloadPngBtn" class="download-btn" disabled><i class="fas fa-file-image"></i> PNG</button>
+                    <button id="downloadSvgBtn" class="download-btn" disabled><i class="fas fa-file-code"></i> SVG</button>
+                </div>
+            </div>
+        </div>
+
+        
+
+        
+        
+        
+    </main>
+
+    <footer class="footer">
+        <p class="footer-text">Copyright © 2026 - Shakil. All Rights Reserved.</p>
+    </footer>
+
+    <script>
+    document.addEventListener('DOMContentLoaded', () => {
+        // --- QR CODE GENERATOR ---
+        const qrCodeContainer = document.getElementById('qrcode');
+        const qrCodeLoader = document.getElementById('qrcode-loader');
+        const downloadPngBtn = document.getElementById('downloadPngBtn');
+        const downloadSvgBtn = document.getElementById('downloadSvgBtn');
+        const inputs = document.querySelectorAll('.qr-input');
+        const tabs = document.querySelectorAll('.tab-btn');
+        const tabContents = document.querySelectorAll('.tab-content');
+        const tabSlider = document.querySelector('.tab-slider');
+        const logoInput = document.getElementById('logo-input');
+        const logoPreview = document.getElementById('logo-preview');
+        const removeLogoBtn = document.getElementById('remove-logo-btn');
+        
+        let logoUrl = null;
+
+        const qrCode = new QRCodeStyling({
+            width: 300,
+            height: 300,
+            type: 'svg',
+            data: 'https://www.gajarbotol.site/Tech_master/api/qr-gen.php?text=tech',
+            image: '',
+            dotsOptions: { color: '#000000', type: 'rounded' },
+            backgroundOptions: { color: '#ffffff' },
+            imageOptions: { hideBackgroundDots: true, imageSize: 0.4, margin: 5 },
+            qrOptions: { errorCorrectionLevel: 'Q' }
+        });
+        qrCode.append(qrCodeContainer);
+
+        const showLoader = () => {
+            qrCodeContainer.style.opacity = '0.5';
+            qrCodeLoader.style.display = 'block';
+        };
+
+        const hideLoader = () => {
+            qrCodeContainer.style.opacity = '1';
+            qrCodeLoader.style.display = 'none';
+        };
+
+        const generateQRCode = () => {
+            showLoader();
+            setTimeout(() => { // Simulate processing delay for better UX
+                const activeTab = document.querySelector('.tab-btn.active').dataset.tab;
+                let textToEncode = 'https://www.gajarbotol.site/Tech_master/api/qr-gen.php?text='; 
+
+                switch (activeTab) {
+                    case 'url': textToEncode = document.getElementById('urlInput').value.trim(); break;
+                    case 'text': textToEncode = document.getElementById('textInput').value.trim(); break;
+                    case 'wifi':
+                        const ssid = document.getElementById('wifiSsid').value;
+                        if (ssid) textToEncode = `WIFI:T:${document.getElementById('wifiEncryption').value};S:${ssid};P:${document.getElementById('wifiPassword').value};;`;
+                        break;
+                    case 'vcard':
+                        const name = document.getElementById('vcardName').value;
+                        if (name) textToEncode = `BEGIN:VCARD\nVERSION:3.0\nN:${name}\nORG:${document.getElementById('vcardOrg').value}\nTEL:${document.getElementById('vcardPhone').value}\nEMAIL:${document.getElementById('vcardEmail').value}\nURL:${document.getElementById('vcardWebsite').value}\nEND:VCARD`;
+                        break;
+                    case 'email':
+                        const emailTo = document.getElementById('emailTo').value.trim();
+                        if (emailTo) textToEncode = `MATMSG:TO:${emailTo};SUB:${document.getElementById('emailSubject').value};BODY:${document.getElementById('emailBody').value};;`;
+                        break;
+                    case 'sms':
+                        const smsTo = document.getElementById('smsTo').value.trim();
+                        if (smsTo) textToEncode = `SMSTO:${smsTo}:${document.getElementById('smsBody').value}`;
+                        break;
+                    case 'geo':
+                        const lat = document.getElementById('geoLat').value.trim();
+                        const lon = document.getElementById('geoLon').value.trim();
+                        if (lat && lon) textToEncode = `geo:${lat},${lon}`;
+                        break;
+                }
+                
+                const hasContent = textToEncode && textToEncode.trim() && textToEncode.trim() !== 'https://www.gajarbotol.site/Tech_master/api/qr-gen.php?text=';
+                downloadPngBtn.disabled = !hasContent;
+                downloadSvgBtn.disabled = !hasContent;
+
+                qrCode.update({
+                    width: +document.getElementById('size').value,
+                    height: +document.getElementById('size').value,
+                    data: textToEncode || 'https://www.gajarbotol.site/Tech_master/api/qr-gen.php?text=',
+                    image: logoUrl || '',
+                    dotsOptions: { color: document.getElementById('colorDark').value },
+                    backgroundOptions: { color: document.getElementById('colorLight').value },
+                    qrOptions: { errorCorrectionLevel: document.getElementById('errorCorrectionLevel').value }
+                }).then(hideLoader);
+            }, 200);
+        };
+
+        const updateSlider = (element) => {
+            tabSlider.style.width = `${element.offsetWidth}px`;
+            tabSlider.style.left = `${element.offsetLeft}px`;
+        };
+
+        tabs.forEach(tab => {
+            tab.addEventListener('click', () => {
+                tabs.forEach(t => t.classList.remove('active'));
+                tab.classList.add('active');
+                tabContents.forEach(c => c.classList.remove('active'));
+                document.getElementById(`${tab.dataset.tab}Content`).classList.add('active');
+                updateSlider(tab);
+                generateQRCode();
+            });
+        });
+
+        let debounceTimer;
+        inputs.forEach(input => {
+            input.addEventListener('input', () => {
+                clearTimeout(debounceTimer);
+                debounceTimer = setTimeout(generateQRCode, 300);
+            });
+        });
+
+        logoInput.addEventListener('change', (event) => {
+            if (event.target.files && event.target.files[0]) {
+                const reader = new FileReader();
+                reader.onload = (e) => {
+                    logoUrl = e.target.result;
+                    logoPreview.src = logoUrl;
+                    logoPreview.style.display = 'block';
+                    removeLogoBtn.style.display = 'inline-block';
+                    generateQRCode();
+                };
+                reader.readAsDataURL(event.target.files[0]);
+            }
+        });
+
+        removeLogoBtn.addEventListener('click', () => {
+            logoUrl = null;
+            logoInput.value = '';
+            logoPreview.style.display = 'none';
+            removeLogoBtn.style.display = 'none';
+            generateQRCode();
+        });
+
+        downloadPngBtn.addEventListener('click', () => qrCode.download({ name: 'qrcode', extension: 'png' }));
+        downloadSvgBtn.addEventListener('click', () => qrCode.download({ name: 'qrcode', extension: 'svg' }));
+
+        const colorDarkInput = document.getElementById('colorDark');
+        const colorLightInput = document.getElementById('colorLight');
+        const colorDarkPreview = document.getElementById('colorDarkPreview');
+        const colorLightPreview = document.getElementById('colorLightPreview');
+        colorDarkPreview.style.backgroundColor = colorDarkInput.value;
+        colorLightPreview.style.backgroundColor = colorLightInput.value;
+        colorDarkInput.addEventListener('input', () => colorDarkPreview.style.backgroundColor = colorDarkInput.value);
+        colorLightInput.addEventListener('input', () => colorLightPreview.style.backgroundColor = colorLightInput.value);
+
+        // --- QR CODE READER ---
+        const startScanBtn = document.getElementById('startScanBtn');
+        const readerContainer = document.getElementById('reader-container');
+        const readerResultContainer = document.getElementById('reader-result');
+        const readerResultText = document.getElementById('reader-result-text');
+        const copyBtn = document.getElementById('copyBtn');
+        const qrFileInput = document.getElementById('qr-file-input');
+        
+        const html5QrCode = new Html5Qrcode("reader-container", { formatsToSupport: [ 0 /* QR_CODE */ ] });
+        let isScannerRunning = false;
+
+        const onScanSuccess = (decodedText, decodedResult) => {
+            readerResultContainer.style.display = 'block';
+            try { new URL(decodedText); readerResultText.innerHTML = `<a href="${decodedText}" target="_blank" rel="noopener noreferrer">${decodedText}</a>`; } 
+            catch (_) { readerResultText.textContent = decodedText; }
+            stopScanner();
+            readerResultContainer.scrollIntoView({ behavior: 'smooth' });
+        };
+
+        const stopScanner = () => {
+            if (isScannerRunning) {
+                html5QrCode.stop().then(() => {
+                    readerContainer.style.display = 'none';
+                    startScanBtn.innerHTML = '<i class="fas fa-camera"></i> Scan with Camera';
+                    isScannerRunning = false;
+                }).catch(err => console.error("Scanner stop failed.", err));
+            }
+        };
+
+        startScanBtn.addEventListener('click', () => {
+            if (isScannerRunning) stopScanner();
+            else {
+                readerContainer.style.display = 'block';
+                readerResultContainer.style.display = 'none';
+                const config = { fps: 10, qrbox: { width: 250, height: 250 } };
+                html5QrCode.start({ facingMode: "environment" }, config, onScanSuccess, (error) => {/*ignore*/})
+                    .then(() => {
+                        isScannerRunning = true;
+                        startScanBtn.innerHTML = '<i class="fas fa-stop-circle"></i> Stop Scanning';
+                        readerContainer.scrollIntoView({ behavior: 'smooth' });
+                    })
+                    .catch(err => alert(`Unable to start camera: ${err}`));
+            }
+        });
+        
+        qrFileInput.addEventListener('change', e => {
+            if (e.target.files && e.target.files.length > 0) {
+                stopScanner();
+                html5QrCode.scanFile(e.target.files[0], true)
+                    .then(onScanSuccess)
+                    .catch(err => alert(`Error scanning file: ${err}`));
+            }
+        });
+
+        copyBtn.addEventListener('click', () => {
+            navigator.clipboard.writeText(readerResultText.textContent).then(() => {
+                const tooltipText = copyBtn.parentElement.querySelector('.tooltiptext');
+                tooltipText.classList.add('show');
+                setTimeout(() => tooltipText.classList.remove('show'), 2000);
+            });
+        });
+        
+        // --- FAQ ACCORDION ---
+        const faqItems = document.querySelectorAll('.faq-item');
+        faqItems.forEach(item => {
+            const question = item.querySelector('.faq-question');
+            const answer = item.querySelector('.faq-answer');
+            question.addEventListener('click', () => {
+                const isActive = item.classList.contains('active');
+                faqItems.forEach(i => {
+                    i.classList.remove('active');
+                    i.querySelector('.faq-answer').style.maxHeight = 0;
+                });
+                if (!isActive) {
+                    item.classList.add('active');
+                    answer.style.maxHeight = answer.scrollHeight + 'px';
+                }
+            });
+        });
+
+        // --- INITIALIZATION ---
+        updateSlider(document.querySelector('.tab-btn.active'));
+        generateQRCode();
+    });
+    </script>
+<script defer src="https://static.cloudflareinsights.com/beacon.min.js/v67327c56f0bb4ef8b305cae61679db8f1769101564043" integrity="sha512-rdcWY47ByXd76cbCFzznIcEaCN71jqkWBBqlwhF1SY7KubdLKZiEGeP7AyieKZlGP9hbY/MhGrwXzJC/HulNyg==" data-cf-beacon='{"version":"2024.11.0","token":"b8ff7fdb86a3465fb2c53c58ad5b7189","r":1,"server_timing":{"name":{"cfCacheStatus":true,"cfEdge":true,"cfExtPri":true,"cfL4":true,"cfOrigin":true,"cfSpeedBrain":true},"location_startswith":null}}' crossorigin="anonymous"></script>
+</body>
+</html>
